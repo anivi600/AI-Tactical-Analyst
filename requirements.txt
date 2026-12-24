@@ -1,0 +1,14 @@
+torch>=2.2
+ultralytics>=8.3
+boxmot>=13
+SoccerNet
+opencv-python
+numpy
+scipy
+pandas
+lap
+tqdm
+pillow
+imageio-ffmpeg
+easyocr
+pytest

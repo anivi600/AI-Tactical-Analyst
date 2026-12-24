@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match Tactics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #05080d; --panel: #0c1219e6; --line: #1d2a38; --text: #eef4fa; --muted: #7d8da1;
+    --neon: #3dff8b; --gold: #ffcc33; --accent: #3dff8b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--text); font: 14px/1.45 Barlow, system-ui, sans-serif; min-height: 100vh;
+    background:
+      radial-gradient(900px 420px at 12% -8%, #2b6dff26, transparent 70%),
+      radial-gradient(900px 420px at 88% -8%, #3dff8b1f, transparent 70%),
+      repeating-linear-gradient(90deg, #0a1a10 0 90px, #08150d 90px 180px),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  body::before { /* floodlight haze */
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, #05080dee 0%, #05080dcc 40%, #05080df2 100%); z-index: -1;
+  }
+  /* ---------- scoreboard header ---------- */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 28px 14px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .ball-ico { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cfd6de 55%, #8f9aa6);
+    box-shadow: 0 0 22px #3dff8b55; position: relative; animation: spin 8s linear infinite; }
+  .ball-ico::after { content: ""; position: absolute; inset: 11px; background: #111;
+    clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  h1 { font: italic 800 30px/1 'Barlow Condensed', sans-serif; margin: 0; letter-spacing: .02em; text-transform: uppercase; }
+  h1 em { color: var(--neon); font-style: italic; }
+  .sub { color: var(--muted); font-size: 12.5px; }
+  #clip { font: 600 13px 'Barlow Condensed'; letter-spacing: .12em; color: var(--muted); margin-left: 6px; }
+  .scoreboard { display: flex; align-items: stretch; filter: drop-shadow(0 8px 24px #0009); }
+  .sb-live { background: #e5243b; color: #fff; font: 800 13px 'Barlow Condensed'; letter-spacing: .14em; padding: 0 14px;
+    display: flex; align-items: center; gap: 7px; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); padding-right: 22px; }
+  .sb-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .teams { display: flex; align-items: stretch; background: linear-gradient(180deg, #17212d, #0d141c); border: 1px solid #2a3a4c;
+    clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); margin-left: -10px; padding: 0 22px; }
+  .team { display: flex; align-items: center; gap: 10px; padding: 8px 14px; }
+  .swatch { width: 10px; height: 34px; border-radius: 2px; box-shadow: 0 0 14px currentColor; }
+  .team .sub { font: 600 11px 'Barlow Condensed'; letter-spacing: .14em; text-transform: uppercase; }
+  .form { font: 800 30px/1 'Barlow Condensed', sans-serif; letter-spacing: .04em; }
+  .vs { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 12px;
+    font: 700 22px 'JetBrains Mono', monospace; color: var(--gold); background: #0007; border-left: 1px solid #2a3a4c; border-right: 1px solid #2a3a4c; min-width: 96px; }
+  .vs small { font: 600 10px 'Barlow Condensed'; letter-spacing: .16em; color: var(--muted); }
+  /* ---------- layout & panels ---------- */
+  main { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; padding: 8px 28px 28px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px 18px 4px 18px; padding: 0 16px 14px; min-width: 0;
+    backdrop-filter: blur(6px); box-shadow: 0 20px 40px #0006, inset 0 1px 0 #ffffff0d; position: relative; overflow: hidden; }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--neon), transparent 60%); }
+  .card h2 { font: 700 15px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .12em; color: var(--text);
+    margin: 0 -16px 12px; padding: 10px 16px 9px; display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(90deg, #3dff8b1a, transparent 55%); border-bottom: 1px solid var(--line); }
+  .card h2::before { content: ""; width: 4px; height: 14px; background: var(--neon); margin-right: 10px; transform: skewX(-18deg); box-shadow: 0 0 10px var(--neon); }
+  .card h2 { gap: 14px; } .card h2 .legend { margin-left: auto; text-align: right; }
+  video { width: 100%; border-radius: 4px; display: block; background: #000; box-shadow: 0 0 0 1px #2a3a4c; }
+  canvas { width: 100%; display: block; border-radius: 4px; }
+  .controls { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  button { background: var(--neon); color: #04130a; border: 0; border-radius: 3px; padding: 7px 16px; font: 800 14px 'Barlow Condensed';
+    letter-spacing: .1em; text-transform: uppercase; cursor: pointer; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    box-shadow: 0 0 18px #3dff8b66; }
+  button:hover { filter: brightness(1.1); }
+  input[type=range] { flex: 1; accent-color: var(--neon); }
+  .time { font: 700 13px 'JetBrains Mono', monospace; color: var(--gold); min-width: 96px; text-align: right; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding-top: 14px; }
+  .kpi { background: linear-gradient(160deg, #131d28, #0a1017); border: 1px solid var(--line); border-radius: 3px 12px 3px 12px; padding: 10px 14px; }
+  .kpi .k { color: var(--muted); font: 600 12px 'Barlow Condensed'; letter-spacing: .12em; text-transform: uppercase; }
+  .kpi .v { font: 800 24px 'Barlow Condensed', sans-serif; margin-top: 2px; display: flex; gap: 14px; align-items: baseline; }
+  .kpi .v span { font-size: inherit; }
+  .possbar { display: flex; height: 8px; border-radius: 1px; overflow: hidden; margin-top: 8px; background: #0d1117; transform: skewX(-20deg); }
+  .possbar div { transition: width .3s; }
+  .span2 { grid-column: span 2; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 16px; grid-column: span 2; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font: 600 11.5px 'Barlow Condensed'; letter-spacing: .12em; text-transform: uppercase; padding: 2px 8px; }
+  td { padding: 6px 8px; background: #101822; font: 600 15px 'Barlow Condensed'; }
+  td:first-child { border-radius: 3px 0 0 3px; font-family: 'JetBrains Mono'; font-size: 13px; color: var(--gold); }
+  td:last-child { border-radius: 0 3px 3px 0; }
+  tr.live td { background: #3dff8b17; }
+  tr.live td:first-child { box-shadow: inset 3px 0 0 var(--neon); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .note { color: var(--muted); font-size: 11.5px; margin-top: 8px; }
+  .legend { display: flex; gap: 14px; font: 500 11.5px Barlow; color: var(--muted); text-transform: none; letter-spacing: 0; }
+  .scroll { max-height: 300px; overflow: auto; }
+  select { background: #0a1017; color: var(--text); border: 1px solid var(--line); border-radius: 3px; padding: 4px 8px; margin-bottom: 8px; font: 600 13px Barlow; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .row3 { grid-template-columns: 1fr; grid-column: span 1; } .span2 { grid-column: span 1; } header { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="ball-ico"></div>
+    <div>
+      <h1>Match <em>Tactics</em> <span id="clip"></span></h1>
+      <div class="sub" id="pipeline"></div>
+    </div>
+  </div>
+  <div class="scoreboard"><div class="sb-live">LIVE</div><div class="teams" id="teamsHead"></div></div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Broadcast <span class="legend">rings = team (from jersey colour) · numbers = track ID</span></h2>
+    <video id="video" muted playsinline></video>
+    <div class="controls">
+      <button id="play">▶ Play</button>
+      <input type="range" id="seek" min="1" value="1">
+      <div class="time" id="time"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Tactical board <span class="legend">live formation · shaded = team shape · lines = defence / midfield / attack</span></h2>
+    <canvas id="board" height="420"></canvas>
+    <div class="note">Positions are estimated from one camera: player height in pixels gives the scale, background motion undoes the camera pan.</div>
+  </section>
+
+  <section class="card span2">
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <div class="row3">
+    <section class="card">
+      <h2>Team shape over time <span class="legend" id="shapeLegend"></span></h2>
+      <select id="metric">
+        <option value="width">Width (m)</option>
+        <option value="length">Length (m)</option>
+        <option value="compact">Compactness: avg distance to centre (m)</option>
+        <option value="area">Area covered (m²)</option>
+      </select>
+      <canvas id="chart" height="220"></canvas>
+    </section>
+    <section class="card">
+      <h2>Average positions <span class="legend">attacking →</span></h2>
+      <canvas id="avg" height="260"></canvas>
+      <div class="note">Each dot is a player's average position relative to their team's centre over the clip.</div>
+    </section>
+    <section class="card">
+      <h2>Players <span class="legend">highlighted = on screen now</span></h2>
+      <div class="scroll"><table id="stats"></table></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const params = new URLSearchParams(location.search);
+const CLIP = params.get('clip') || 'SNMOT-116';
+const s = document.createElement('script');
+s.src = `${CLIP}/data.js`;
+s.onload = () => init(window.DASH[CLIP]);
+document.head.appendChild(s);
+
+function init(D) {
+  const $ = id => document.getElementById(id);
+  const N = D.frames.length;
+  const kit = t => D.kit[t] || '#bbbbbb';
+  const name = t => (+t === D.left_team ? 'Left team' : 'Right team');
+  $('clip').textContent = '· ' + D.clip;
+  $('pipeline').textContent = (D.label ? D.label + ' · ' : '') + `${N} frames · ${(N / D.fps).toFixed(0)} s · ${D.fps} fps`;
+
+  $('teamsHead').innerHTML = [0, 1].map(t => `
+    <div class="team"><span class="swatch" style="background:${kit(t)}"></span>
+      <div><div class="sub">${name(t)} · whole clip</div><div class="form">${D.formation[t].label}</div></div></div>`).join('<div class="vs"><span id="clock">00:00</span><small>MATCH CLOCK</small></div>');
+  $('shapeLegend').innerHTML = [0, 1].map(t => `<span><span class="dot" style="background:${kit(t)}"></span>${name(t)}</span>`).join('');
+
+  // ---------- video sync
+  const video = $('video'), seek = $('seek');
+  video.poster = `${CLIP}/poster.jpg`;
+  video.src = `${CLIP}/video.mp4`;
+  seek.max = N;
+  $('play').onclick = () => video.paused ? video.play() : video.pause();
+  video.onplay = () => $('play').textContent = '❚❚ Pause';
+  video.onpause = () => $('play').textContent = '▶ Play';
+  seek.oninput = () => { video.currentTime = (seek.value - 0.5) / D.fps; draw(+seek.value); };
+  const frameNow = () => Math.min(N, Math.max(1, Math.floor(video.currentTime * D.fps) + 1));
+  let lastF = -1;
+
+  // ---------- board extents (all positions in the clip, padded)
+  let xs = [], zs = [];
+  D.frames.forEach(fr => fr.players.forEach(p => { xs.push(p.X); zs.push(p.Z); }));
+  const q = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.floor(p * (b.length - 1))]; };
+  const ext = { x0: q(xs, .01) - 6, x1: q(xs, .99) + 6, z0: q(zs, .01) - 6, z1: q(zs, .99) + 6 };
+
+  function sizeCanvas(c) {
+    const r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    c.width = r.width * dpr; c.height = c.getAttribute('height') * dpr;
+    c.style.height = c.getAttribute('height') + 'px';
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return [g, r.width, +c.getAttribute('height')];
+  }
+
+  function drawPitchBg(g, W, H, step, toPx) {
+    // stripes fixed to the ground (every 5 m), so they slide as the view follows play
+    g.fillStyle = '#1b472a'; g.fillRect(0, 0, W, H);
+    for (let x = Math.floor(ext.x0 / 5) * 5; x < ext.x1; x += 5) {
+      if (Math.round(x / 5) % 2) continue;
+      const [a] = toPx(x, 0), [b] = toPx(x + 5, 0); g.fillStyle = '#1f5130'; g.fillRect(a, 0, b - a, H);
+    }
+    g.strokeStyle = '#ffffff14'; g.lineWidth = 1;
+    for (let x = Math.ceil(ext.x0 / step) * step; x < ext.x1; x += step) { const [px] = toPx(x, 0); g.beginPath(); g.moveTo(px, 0); g.lineTo(px, H); g.stroke(); }
+  }
+
+  // ---------- tactical board
+  const board = $('board');
+  const VIEW_W = 64, VIEW_H = 40;
+  let cam = null;
+  function drawBoard(f) {
+    const [g, W, H] = sizeCanvas(board);
+    const frp = D.frames[f - 1].players;
+    if (frp.length) {
+      const mx = frp.reduce((a, p) => a + p.X, 0) / frp.length, mz = frp.reduce((a, p) => a + p.Z, 0) / frp.length;
+      cam = cam && Math.abs(f - cam.f) <= 2 ? { x: cam.x * .9 + mx * .1, z: cam.z * .9 + mz * .1, f } : { x: mx, z: mz, f };
+    }
+    const c0 = cam || { x: 0, z: 0 };
+    ext.x0 = c0.x - VIEW_W / 2; ext.x1 = c0.x + VIEW_W / 2; ext.z0 = c0.z - VIEW_H / 2; ext.z1 = c0.z + VIEW_H / 2;
+    const sx = W / (ext.x1 - ext.x0), sz = H / (ext.z1 - ext.z0), sc = Math.min(sx, sz);
+    const ox = (W - sc * (ext.x1 - ext.x0)) / 2, oz = (H - sc * (ext.z1 - ext.z0)) / 2;
+    // far side (large Z) at the top, like the broadcast view
+    const toPx = (X, Z) => [ox + (X - ext.x0) * sc, H - oz - (Z - ext.z0) * sc];
+    drawPitchBg(g, W, H, 10, toPx);
+    // chalk frame + vignette, like a game's radar view
+    g.strokeStyle = '#ffffffb0'; g.lineWidth = 2; g.strokeRect(8, 8, W - 16, H - 16);
+    const vg = g.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, W * .75);
+    vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#0008'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#ffffff55'; g.font = "600 11px 'Barlow Condensed'";
+    g.fillText('10 m grid', 16, H - 16);
+    const fr = D.frames[f - 1];
+    const byId = Object.fromEntries(fr.players.map(p => [p.id, p]));
+    // trails
+    for (const p of fr.players) {
+      g.strokeStyle = kit(p.team) + '66'; g.lineWidth = 2; g.beginPath(); let started = false;
+      for (let k = Math.max(0, f - 25); k < f; k++) {
+        const pp = D.frames[k].players.find(z => z.id === p.id); if (!pp) continue;
+        const [a, b] = toPx(pp.X, pp.Z); started ? g.lineTo(a, b) : g.moveTo(a, b); started = true;
+      }
+      g.stroke();
+    }
+    for (const t of [0, 1]) {
+      const m = fr.teams[t]; if (!m) continue;
+      // team shape (convex hull)
+      g.beginPath(); m.hull.forEach(([x, z], i) => { const [a, b] = toPx(x, z); i ? g.lineTo(a, b) : g.moveTo(a, b); });
+      g.closePath(); g.fillStyle = kit(t) + '30'; g.fill(); g.strokeStyle = kit(t) + 'aa'; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.stroke(); g.setLineDash([]);
+      // lines (defence / midfield / attack): connect players of each line ordered across the pitch
+      g.strokeStyle = kit(t); g.lineWidth = 2.2;
+      for (const line of m.lines) {
+        const pts = line.map(i => byId[i]).filter(Boolean).sort((a, b) => a.Z - b.Z);
+        if (pts.length < 2) continue;
+        g.beginPath(); pts.forEach((p, i) => { const [a, b] = toPx(p.X, p.Z); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke();
+      }
+      // team centre
+      const [cx, cz] = toPx(m.cx, m.cz);
+      g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 6, cz); g.lineTo(cx + 6, cz); g.moveTo(cx, cz - 6); g.lineTo(cx, cz + 6); g.stroke();
+    }
+    for (const p of fr.players) {
+      const [a, b] = toPx(p.X, p.Z);
+      g.shadowColor = kit(p.team); g.shadowBlur = 12;
+      g.beginPath(); g.arc(a, b, 9, 0, 7); g.fillStyle = kit(p.team); g.fill();
+      g.shadowBlur = 0; g.lineWidth = 2; g.strokeStyle = '#ffffffdd'; g.stroke();
+      g.fillStyle = luminance(kit(p.team)) > .55 ? '#0d1117' : '#fff'; g.font = "700 10px 'Barlow Condensed'"; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(p.id, a, b + .5);
+    }
+    if (fr.ball) {
+      const [a, b] = toPx(fr.ball.X, fr.ball.Z);
+      g.shadowColor = '#fff'; g.shadowBlur = 16;
+      g.beginPath(); g.arc(a, b, 5.5, 0, 7); g.fillStyle = '#ffffff'; g.fill(); g.shadowBlur = 0; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke();
+    }
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    // live formation badges, one per team
+    [0, 1].forEach((t, k) => {
+      const m = fr.teams[t], x = 12, y = 12 + k * 46;
+      g.fillStyle = '#0d1117d9'; roundRect(g, x, y, 196, 38, 8); g.fill();
+      g.fillStyle = kit(t); roundRect(g, x, y, 5, 38, 3); g.fill();
+      g.fillStyle = '#8b949e'; g.font = "600 11px 'Barlow Condensed'";
+      g.fillText(`${name(t).toUpperCase()} · ATTACKS ${D.attack_dir[t] > 0 ? '→' : '←'}`, x + 14, y + 14);
+      g.fillStyle = '#e6edf3'; g.font = "800 22px 'Barlow Condensed'";
+      g.fillText(m && m.form ? m.form : '—', x + 14, y + 32);
+      g.fillStyle = '#8b949e'; g.font = "600 11px 'Barlow Condensed'";
+      g.fillText(m ? `${m.n} players in view` : 'not in view', x + 100, y + 31);
+    });
+  }
+
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function luminance(hex) {
+    const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+  }
+
+  // ---------- KPIs
+  function drawKpis(f) {
+    const fr = D.frames[f - 1];
+    const v = (t, k, u = '') => fr.teams[t] ? `${fr.teams[t][k]}${u}` : '–';
+    const two = (k, u) => [0, 1].map(t => `<span style="color:${kit(t)}">${v(t, k, u)}</span>`).join('');
+    const live = D.frames.slice(Math.max(0, f - 125), f).map(x => x.poss).filter(x => x !== null);
+    const share = t => live.length ? Math.round(100 * live.filter(x => x === t).length / live.length) : null;
+    const p0 = D.possession[0] ?? 50, p1 = D.possession[1] ?? 50;
+    $('kpis').innerHTML = `
+      <div class="kpi"><div class="k">Possession (whole clip)</div>
+        <div class="v">${[0, 1].map(t => `<span style="color:${kit(t)}">${D.possession[t] ?? '–'}%</span>`).join('')}</div>
+        <div class="possbar"><div style="width:${p0}%;background:${kit(0)}"></div><div style="width:${p1}%;background:${kit(1)}"></div></div></div>
+      <div class="kpi"><div class="k">Possession (last 5 s)</div>
+        <div class="v">${[0, 1].map(t => `<span style="color:${kit(t)}">${share(t) ?? '–'}${share(t) === null ? '' : '%'}</span>`).join('')}</div>
+        <div class="sub" style="margin-top:6px">${fr.poss === null ? 'ball loose / not seen' : `on the ball: <b style="color:${kit(fr.poss)}">${name(fr.poss)}</b>`}</div></div>
+      <div class="kpi"><div class="k">Team width / length (m)</div><div class="v">${two('width')}</div><div class="v" style="margin-top:0">${two('length')}</div></div>
+      <div class="kpi"><div class="k">Compactness (m) · visible players</div><div class="v">${two('compact')}</div><div class="v" style="margin-top:0">${two('n')}</div></div>`;
+  }
+
+  // ---------- time series chart
+  const chart = $('chart'), metricSel = $('metric');
+  metricSel.onchange = () => drawChart(frameNow());
+  function drawChart(f) {
+    const [g, W, H] = sizeCanvas(chart);
+    const key = metricSel.value, pad = { l: 34, r: 8, t: 8, b: 20 };
+    const smooth = a => a.map((_, i) => { const w = a.slice(Math.max(0, i - 12), i + 13).filter(x => x != null); return w.length ? w.reduce((p, c) => p + c, 0) / w.length : null; });
+    const S = [0, 1].map(t => smooth(D.series[t][key]));
+    const all = S.flat().filter(x => x != null); const lo = 0, hi = Math.max(...all) * 1.1;
+    const X = i => pad.l + i / (N - 1) * (W - pad.l - pad.r), Y = v => H - pad.b - (v - lo) / (hi - lo) * (H - pad.t - pad.b);
+    g.strokeStyle = '#262d36'; g.fillStyle = '#8b949e'; g.font = "600 11px 'Barlow Condensed'"; g.lineWidth = 1;
+    for (let k = 0; k <= 4; k++) { const v = lo + k * (hi - lo) / 4, y = Y(v); g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke(); g.fillText(Math.round(v), 4, y + 3); }
+    for (let sec = 0; sec <= N / D.fps; sec += 5) g.fillText(sec + 's', X(sec * D.fps) - 6, H - 5);
+    S.forEach((a, t) => {
+      g.strokeStyle = kit(t); g.lineWidth = 2; g.beginPath(); let on = false;
+      a.forEach((v, i) => { if (v == null) { on = false; return; } on ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); on = true; });
+      g.stroke();
+    });
+    g.strokeStyle = '#f2c14e'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(f - 1), pad.t); g.lineTo(X(f - 1), H - pad.b); g.stroke();
+  }
+
+  // ---------- average positions
+  function drawAvg() {
+    const c = $('avg'), [g, W, H] = sizeCanvas(c);
+    const pts = [0, 1].flatMap(t => D.formation[t].players.map(p => ({ ...p, t })));
+    const R = Math.max(10, ...pts.map(p => Math.max(Math.abs(p.x), Math.abs(p.z) * 1.4))) + 4;
+    for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#1f5130' : '#1b472a'; g.fillRect(i * W / 8, 0, W / 8 + 1, H); }
+    const half = W / 2;
+    [0, 1].forEach(t => {
+      const x0 = t * half, sc = Math.min(half / (2 * R), H / (2 * R / 1.4));
+      g.strokeStyle = '#ffffff22'; g.beginPath(); g.moveTo(half, 0); g.lineTo(half, H); g.stroke();
+      g.fillStyle = kit(t); g.font = "700 13px 'Barlow Condensed'"; g.fillText(`${name(t)}  ${D.formation[t].label}`, x0 + 8, 16);
+      const P = D.formation[t].players;
+      const toPx = p => [x0 + half / 2 + p.x * sc, H / 2 - p.z * sc];
+      const lines = {}; P.forEach(p => (lines[p.line] = lines[p.line] || []).push(p));
+      g.strokeStyle = kit(t) + 'cc'; g.lineWidth = 2;
+      Object.values(lines).forEach(L => { L.sort((a, b) => a.z - b.z); g.beginPath(); L.forEach((p, i) => { const [a, b] = toPx(p); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke(); });
+      P.forEach(p => { const [a, b] = toPx(p); g.beginPath(); g.arc(a, b, 9, 0, 7); g.fillStyle = kit(t); g.fill(); g.strokeStyle = '#0d1117'; g.lineWidth = 1.5; g.stroke();
+        g.fillStyle = luminance(kit(t)) > .55 ? '#0d1117' : '#fff'; g.font = "700 10px 'Barlow Condensed'"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.id, a, b + .5); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; });
+    });
+  }
+
+  // ---------- player table
+  function drawStats(f) {
+    const on = new Set(D.frames[f - 1].players.map(p => p.id));
+    $('stats').innerHTML = '<tr><th>ID</th><th>Team</th><th>On screen</th><th>Distance</th><th>Avg speed</th></tr>' +
+      D.stats.map(s => `<tr class="${on.has(s.id) ? 'live' : ''}"><td>${s.id}</td>
+        <td><span class="dot" style="background:${kit(s.team)}"></span>${s.team < 0 ? 'other' : name(s.team).split(' ')[0]}</td>
+        <td>${s.seconds}s</td><td>${s.distance} m</td><td>${s.avg_speed} km/h</td></tr>`).join('');
+  }
+
+  function draw(f) {
+    lastF = f;
+    $('time').textContent = `${(f / D.fps).toFixed(1)}s · f${f}`;
+    const sec = Math.floor(f / D.fps); $('clock').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    drawBoard(f); drawKpis(f); drawChart(f); drawStats(f);
+  }
+  drawAvg(); draw(1);
+  (function loop() { const f = frameNow(); if (f !== lastF) { seek.value = f; draw(f); } requestAnimationFrame(loop); })();
+  addEventListener('resize', () => { drawAvg(); draw(frameNow()); });
+}
+</script>
+</body>
+</html>

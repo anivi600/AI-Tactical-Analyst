@@ -1,0 +1,57 @@
+{
+  "k": 3,
+  "accuracy": 0.9905,
+  "players": 210,
+  "per_sequence": {
+    "SNMOT-116": {
+      "players": 23,
+      "correct": 23,
+      "accuracy": 1.0
+    },
+    "SNMOT-117": {
+      "players": 26,
+      "correct": 26,
+      "accuracy": 1.0
+    },
+    "SNMOT-118": {
+      "players": 19,
+      "correct": 19,
+      "accuracy": 1.0
+    },
+    "SNMOT-119": {
+      "players": 21,
+      "correct": 20,
+      "accuracy": 0.952
+    },
+    "SNMOT-120": {
+      "players": 21,
+      "correct": 21,
+      "accuracy": 1.0
+    },
+    "SNMOT-121": {
+      "players": 20,
+      "correct": 20,
+      "accuracy": 1.0
+    },
+    "SNMOT-122": {
+      "players": 20,
+      "correct": 20,
+      "accuracy": 1.0
+    },
+    "SNMOT-123": {
+      "players": 20,
+      "correct": 20,
+      "accuracy": 1.0
+    },
+    "SNMOT-124": {
+      "players": 20,
+      "correct": 20,
+      "accuracy": 1.0
+    },
+    "SNMOT-125": {
+      "players": 20,
+      "correct": 19,
+      "accuracy": 0.95
+    }
+  }
+}

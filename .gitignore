@@ -1,0 +1,17 @@
+# environment
+.venv/
+__pycache__/
+.pytest_cache/
+
+# data and big generated files (download / regenerate with the scripts)
+data/
+runs/
+*.pt
+*.npy
+*.mp4
+*.gif
+*.log
+results/tracking/
+results/dets/
+third_party/
+dashboard/*/video.mp4
